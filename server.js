@@ -460,11 +460,14 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { ok: true });
   }
 
-  if (pathname === "/health" && req.method === "GET") {
+    if (pathname === "/health" && req.method === "GET") {
     return sendJson(res, 200, {
       status: "ok",
       service: "CloudWise API",
       version: "1.0.0",
+      roll_no: "2500320101229",
+      problem: "Problem 2 - CloudWise",
+      commit: process.env.RENDER_GIT_COMMIT || "local-dev",
       uptimeSeconds: Math.round((Date.now() - START_TIME) / 1000),
       timestamp: new Date().toISOString()
     });
