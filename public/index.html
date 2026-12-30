@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudWise — Service-Model &amp; Cost Advisor | ABES Cloud</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">CW</div>
+      <div>
+        <h1>CloudWise</h1>
+        <p class="subtitle">Service-Model &amp; Cost Advisor &bull; ABES Cloud</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="health-pill" class="pill pill-checking">Checking /health...</span>
+      <button id="login-btn" class="btn btn-ghost" type="button">Evaluator Login</button>
+      <button id="print-btn" class="btn btn-secondary" type="button">Export Report</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="advisor" role="tab">1. Model Advisor</button>
+      <button class="tab" data-tab="cost" role="tab">2. Cost Compare</button>
+      <button class="tab" data-tab="scaling" role="tab">3. 24h Auto-Scaling</button>
+      <button class="tab" data-tab="ratecard" role="tab">4. Rate Card &amp; Scenarios</button>
+    </nav>
+
+    <!-- TAB 1: ADVISOR -->
+    <section id="tab-advisor" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Workload Questionnaire</h2>
+          <p class="muted">Describe your application to get a tailored IaaS / PaaS / SaaS and deployment model recommendation.</p>
+
+          <form id="advisor-form" class="form-grid">
+            <label>
+              Infrastructure Control Needed
+              <select name="controlNeeded">
+                <option value="low">Low (just use the software)</option>
+                <option value="medium" selected>Medium (deploy code, managed runtime)</option>
+                <option value="high">High (OS, kernel, network control)</option>
+              </select>
+            </label>
+
+            <label>
+              Team DevOps Skill Level
+              <select name="devopsSkill">
+                <option value="low">Low (minimal infra experience)</option>
+                <option value="medium" selected>Medium (familiar with CI/CD &amp; containers)</option>
+                <option value="high">High (dedicated SRE / SysAdmin team)</option>
+              </select>
+            </label>
+
+            <label>
+              Traffic Pattern
+              <select name="trafficPattern">
+                <option value="steady">Steady (predictable 24/7 load)</option>
+                <option value="bursty">Bursty (random short peaks)</option>
+                <option value="spiky" selected>Spiky (exam results / flash sales)</option>
+                <option value="batch">Batch (nightly analytics jobs)</option>
+              </select>
+            </label>
+
+            <label>
+              Data Sensitivity &amp; Compliance
+              <select name="dataSensitivity">
+                <option value="low">Low (public info / club site)</option>
+                <option value="medium">Medium (internal campus data)</option>
+                <option value="high" selected>High (student grades / PII)</option>
+                <option value="critical">Critical (medical / banking / strict residency)</option>
+              </select>
+            </label>
+
+            <label>
+              Time to Market
+              <select name="timeToMarket">
+                <option value="very-fast">Very Fast (days)</option>
+                <option value="fast" selected>Fast (few weeks)</option>
+                <option value="normal">Normal (months)</option>
+              </select>
+            </label>
+
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" name="customOsRequired" />
+                Requires custom OS / legacy kernel
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="multiOrgSharing" />
+                Shared across multiple affiliated orgs
+              </label>
+            </div>
+
+            <button class="btn btn-primary full-width" type="submit">Generate Recommendation</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Recommendation</h2>
+          <div id="advisor-result">
+            <p class="muted">Submit the form to see your recommended service model, deployment model, and NIST cloud characteristics.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: COST COMPARE -->
+    <section id="tab-cost" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>ABES Cloud Cost Inputs</h2>
+          <p class="muted">Adjust resources and enter the last 2 digits of your roll number for your personal variant rate multiplier.</p>
+
+          <form id="cost-form" class="form-grid">
+            <label>
+              Roll Number Last 2 Digits (Personal Variant)
+              <input type="number" name="rollSuffix" min="0" max="99" value="42" />
+            </label>
+
+            <label>
+              Compute vCPUs: <strong id="lbl-vcpus">4</strong>
+              <input type="range" name="vcpus" min="1" max="32" value="4" data-label="lbl-vcpus" />
+            </label>
+
+            <label>
+              Memory (GB RAM): <strong id="lbl-ram">16</strong>
+              <input type="range" name="ramGb" min="2" max="128" step="2" value="16" data-label="lbl-ram" />
+            </label>
+
+            <label>
+              Storage (GB): <strong id="lbl-storage">200</strong>
+              <input type="range" name="storageGb" min="20" max="2000" step="20" value="200" data-label="lbl-storage" />
+            </label>
+
+            <label>
+              Monthly Egress Bandwidth (GB): <strong id="lbl-bw">500</strong>
+              <input type="range" name="bandwidthGb" min="50" max="5000" step="50" value="500" data-label="lbl-bw" />
+            </label>
+
+            <label>
+              SaaS Active Users: <strong id="lbl-users">50</strong>
+              <input type="range" name="users" min="5" max="300" step="5" value="50" data-label="lbl-users" />
+            </label>
+
+            <label>
+              Baseline Ops Labor Hours/Month: <strong id="lbl-ops">24</strong>
+              <input type="range" name="opsHours" min="0" max="80" step="2" value="24" data-label="lbl-ops" />
+            </label>
+
+            <button class="btn btn-primary full-width" type="submit">Compare Monthly Costs</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Monthly Cost Comparison</h2>
+          <div id="cost-result">
+            <p class="muted">Calculating cost comparison...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 24H AUTO-SCALING -->
+    <section id="tab-scaling" class="tab-panel">
+      <div class="card">
+        <h2>24-Hour Auto-Scaling Simulator</h2>
+        <p class="muted">Compare <strong>Fixed Peak Provisioning</strong> vs. <strong>Elastic Auto-Scaling</strong> across a 24-hour traffic curve.</p>
+
+        <form id="scaling-form" class="toolbar-form">
+          <label>
+            Traffic Profile
+            <select name="profile">
+              <option value="exam-spike" selected>Exam Result Portal Spike</option>
+              <option value="daytime">E-Commerce Daytime Peak</option>
+              <option value="steady">Steady 24/7 Workload</option>
+              <option value="batch">Nightly Batch Processing</option>
+            </select>
+          </label>
+          <label>
+            Min Instances
+            <input type="number" name="minInstances" min="1" max="10" value="2" />
+          </label>
+          <label>
+            Max Instances
+            <input type="number" name="maxInstances" min="2" max="40" value="16" />
+          </label>
+          <label>
+            Scale-Out CPU %
+            <input type="number" name="scaleUpCpu" min="45" max="95" value="70" />
+          </label>
+          <label>
+            Scale-In CPU %
+            <input type="number" name="scaleDownCpu" min="10" max="60" value="30" />
+          </label>
+          <button class="btn btn-primary" type="submit">Run Simulation</button>
+        </form>
+
+        <div id="scaling-summary" class="kpi-row"></div>
+        <div id="scaling-chart" class="chart-box"></div>
+        <div id="scaling-table-wrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: RATE CARD & SCENARIOS -->
+    <section id="tab-ratecard" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Preset Campus Scenarios</h2>
+          <p class="muted">Load any scenario to populate the Advisor, Cost Compare, and Auto-Scaling tabs automatically.</p>
+          <div id="scenarios-list" class="scenario-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>ABES Cloud Rate Card</h2>
+          <p class="muted" id="ratecard-variant-note">Academic fictional pricing in INR.</p>
+          <div id="ratecard-tables"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Evaluator Login Modal -->
+  <div id="login-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Evaluator Test Login</h3>
+      <p class="muted">Demo credentials: <code>evaluator@abes.ac.in</code> / <code>CloudWise@2026</code></p>
+      <form id="login-form" class="form-grid">
+        <label>
+          Email
+          <input type="email" name="email" value="evaluator@abes.ac.in" required />
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" value="CloudWise@2026" required />
+        </label>
+        <div id="login-error" class="error-text"></div>
+        <div class="modal-actions">
+          <button id="login-close" class="btn btn-ghost" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    CloudWise &bull; Zero-Cost Cloud Computing CIA Project &bull; Units 1, 2 &amp; 3
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

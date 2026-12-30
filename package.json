@@ -1,0 +1,23 @@
+{
+  "name": "cloudwise-abes",
+  "version": "1.0.0",
+  "description": "CloudWise — Service-Model & Cost Advisor with ABES Cloud Rate Card and 24-Hour Auto-Scaling Simulator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "cloud-computing",
+    "iaas",
+    "paas",
+    "saas",
+    "cost-advisor",
+    "auto-scaling",
+    "abes"
+  ],
+  "license": "MIT"
+}
